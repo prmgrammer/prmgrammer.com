@@ -1,0 +1,99 @@
+---
+import MenuBoard from '../components/MenuBoard.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPosts } from '../lib/posts';
+
+const recent = (await getPosts()).slice(0, 3);
+---
+
+<BaseLayout title="Page not found" noindex>
+  <section class="empty">
+    <!-- The logo's cup with no steam: nothing poured here. -->
+    <svg
+      class="cup"
+      viewBox="0 0 34 40"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M4 15h22v12a8 8 0 0 1-8 8h-6a8 8 0 0 1-8-8V15z"></path>
+      <path d="M26 18h2.5a3.5 3.5 0 0 1 0 7H26"></path>
+    </svg>
+    <p class="code">404</p>
+    <h1>This cup is empty</h1>
+    <p class="lead">
+      There's nothing at this address. The page may have moved, or the link may have a typo.
+    </p>
+    <ul class="links">
+      <li><a href="/">Home</a></li>
+      <li><a href="/posts/">All posts</a></li>
+    </ul>
+  </section>
+
+  {
+    recent.length > 0 && (
+      <section class="menu" aria-labelledby="menu">
+        <h2 id="menu">On the menu instead</h2>
+        <MenuBoard posts={recent} />
+      </section>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .empty {
+    max-width: var(--post-width);
+    margin-top: 72px;
+  }
+
+  .cup {
+    display: block;
+    width: 96px;
+    height: auto;
+    color: var(--brand);
+  }
+
+  .code {
+    margin: 28px 0 0;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--brand);
+  }
+
+  h1 {
+    margin: 8px 0 0;
+    font-size: clamp(38px, 5vw, 58px);
+    line-height: 1.04;
+  }
+
+  .lead {
+    margin: 20px 0 0;
+    font-size: 23px;
+    line-height: 1.55;
+  }
+
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    margin: 28px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: 19px;
+    font-weight: 700;
+  }
+
+  .menu {
+    margin-top: 72px;
+  }
+
+  .menu h2 {
+    margin: 0 0 8px;
+    font-size: 34px;
+  }
+</style>

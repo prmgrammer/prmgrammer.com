@@ -11,9 +11,11 @@ interface Props {
   /** Page title. The site name is added after it; leave it out on the home page. */
   title?: string;
   description?: string;
+  /** Keep the page out of search results, as on the 404 page. */
+  noindex?: boolean;
 }
 
-const { title, description = site.description } = Astro.props;
+const { title, description = site.description, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} · ${site.title}` : site.title;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -29,7 +31,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="preload" href={atkinson} as="font" type="font/woff2" crossorigin />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="alternate" type="application/rss+xml" title={site.title} href={site.links.rss} />
     <meta name="theme-color" content="#f7f2ec" media="(prefers-color-scheme: light)" />
