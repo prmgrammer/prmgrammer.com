@@ -1,0 +1,15 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ListLayout from '../../layouts/ListLayout.astro';
+import { getPosts } from '../../lib/posts';
+import { series, seriesIds, type SeriesId } from '../../site';
+
+export const getStaticPaths = (() =>
+  seriesIds.map((id) => ({ params: { series: id } }))) satisfies GetStaticPaths;
+
+const id = Astro.params.series as SeriesId;
+const { title, summary } = series[id];
+const posts = (await getPosts()).filter((post) => post.data.series === id);
+---
+
+<ListLayout title={title} intro={summary} posts={posts} />

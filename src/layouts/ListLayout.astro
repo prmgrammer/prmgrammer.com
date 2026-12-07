@@ -1,0 +1,49 @@
+---
+// A page that lists posts: all posts, one type, one series or one tag.
+import MenuBoard from '../components/MenuBoard.astro';
+import type { Post } from '../lib/posts';
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  intro?: string;
+  posts: Post[];
+}
+
+const { title, intro, posts } = Astro.props;
+---
+
+<BaseLayout title={title} description={intro}>
+  <section class="list">
+    <h1>{title}</h1>
+    {intro && <p class="intro">{intro}</p>}
+    {posts.length > 0 ? <MenuBoard posts={posts} /> : <p class="empty">Nothing here yet.</p>}
+  </section>
+</BaseLayout>
+
+<style>
+  .list {
+    margin-top: 72px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(38px, 5vw, 58px);
+  }
+
+  .intro {
+    max-width: 680px;
+    margin: 16px 0 0;
+    font-size: 21px;
+    line-height: 1.5;
+  }
+
+  .list :global(.board),
+  .empty {
+    margin-top: 24px;
+  }
+
+  .empty {
+    color: var(--muted);
+  }
+</style>

@@ -1,0 +1,21 @@
+---
+import { typeLabels, type PostType } from '../lib/posts';
+
+interface Props {
+  type: PostType;
+}
+
+const { type } = Astro.props;
+---
+
+<span class="pill">{typeLabels[type]}</span>
+
+<style>
+  .pill {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--brand);
+    color: var(--bg);
+    font-weight: 700;
+  }
+</style>

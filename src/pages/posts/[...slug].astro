@@ -1,0 +1,159 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import PostMeta from '../../components/PostMeta.astro';
+import Prose from '../../components/Prose.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getPosts, postUrl, tagUrl } from '../../lib/posts';
+import { site } from '../../site';
+
+export const getStaticPaths = (async () => {
+  // Newest first, so the previous (older) post comes after and the next one before.
+  const posts = await getPosts();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, previous: posts[i + 1], next: posts[i - 1] },
+  }));
+}) satisfies GetStaticPaths;
+
+const { post, previous, next } = Astro.props;
+const { title, summary, tags } = post.data;
+const { Content } = await render(post);
+---
+
+<BaseLayout title={title} description={summary}>
+  <article>
+    <a class="back" href="/posts/">All posts</a>
+    <PostMeta post={post} showSeries />
+    <h1>{title}</h1>
+    <p class="lead">{summary}</p>
+    <Prose><Content /></Prose>
+
+    {
+      tags.length > 0 && (
+        <ul class="tags" aria-label="Tags">
+          {tags.map((tag) => (
+            <li>
+              <a href={tagUrl(tag)}>{tag}</a>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+
+    {
+      (previous || next) && (
+        <nav class="more" aria-label="More posts">
+          {previous && (
+            <a class="previous" href={postUrl(previous)}>
+              <span class="label">Previous</span>
+              <span class="name">{previous.data.title}</span>
+            </a>
+          )}
+          {next && (
+            <a class="next" href={postUrl(next)}>
+              <span class="label">Next</span>
+              <span class="name">{next.data.title}</span>
+            </a>
+          )}
+        </nav>
+      )
+    }
+
+    <p class="contact">
+      Questions or corrections? Email <a href={`mailto:${site.email}`}>{site.email}</a>.
+    </p>
+  </article>
+</BaseLayout>
+
+<style>
+  article {
+    max-width: var(--post-width);
+    margin: 72px auto 0;
+  }
+
+  .back {
+    display: inline-block;
+    margin-bottom: 26px;
+    font-size: 16px;
+  }
+
+  h1 {
+    margin: 18px 0 0;
+    font-size: clamp(38px, 5vw, 58px);
+    line-height: 1.04;
+  }
+
+  .lead {
+    margin: 24px 0 40px;
+    font-size: 23px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 8px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tags a {
+    display: inline-block;
+    padding: 6px 14px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    font-size: 15px;
+    text-decoration: none;
+  }
+
+  .tags a:hover {
+    border-color: var(--brand);
+  }
+
+  .more {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 24px;
+    margin-top: 48px;
+    padding-top: 28px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .more a {
+    flex: 1 1 260px;
+    min-width: 0;
+    text-decoration: none;
+  }
+
+  .more .next {
+    margin-left: auto;
+    text-align: right;
+  }
+
+  .label {
+    display: block;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .name {
+    display: block;
+    margin-top: 4px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .more a:hover .name {
+    text-decoration: underline;
+  }
+
+  .contact {
+    margin: 36px 0 0;
+    font-size: 17px;
+    color: var(--muted);
+  }
+</style>

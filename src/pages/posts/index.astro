@@ -1,0 +1,8 @@
+---
+import ListLayout from '../../layouts/ListLayout.astro';
+import { getPosts } from '../../lib/posts';
+
+const posts = await getPosts();
+---
+
+<ListLayout title="Posts" intro="Everything on the menu, newest first." posts={posts} />

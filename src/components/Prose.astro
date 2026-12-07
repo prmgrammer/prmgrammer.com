@@ -1,0 +1,83 @@
+---
+// Styles for a post's rendered Markdown.
+---
+
+<div class="prose"><slot /></div>
+
+<style>
+  .prose {
+    font-size: 19px;
+    line-height: 1.7;
+    color: var(--body);
+  }
+
+  .prose :global(p),
+  .prose :global(ul),
+  .prose :global(ol) {
+    margin: 0 0 22px;
+  }
+
+  .prose :global(:is(ul, ol)) {
+    padding-left: 24px;
+  }
+
+  .prose :global(li) {
+    margin-bottom: 8px;
+  }
+
+  .prose :global(h2) {
+    margin: 48px 0 14px;
+    font-size: 32px;
+    line-height: 1.15;
+  }
+
+  .prose :global(h3) {
+    margin: 36px 0 12px;
+    font-size: 24px;
+    line-height: 1.2;
+  }
+
+  .prose :global(:not(pre) > code) {
+    font-size: 0.85em;
+  }
+
+  .prose :global(pre) {
+    margin: 8px 0 32px;
+    padding: 20px 22px;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    overflow-x: auto;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .prose :global(blockquote) {
+    margin: 0 0 30px;
+    padding-left: 20px;
+    border-left: 3px solid var(--rule);
+  }
+
+  /*
+   * Note boxes. A blockquote that opens with a bold label becomes a note:
+   *
+   *   > **Note:** Only store a choice the reader actually made.
+   */
+  .prose :global(blockquote:has(> p:first-child > strong:first-child)) {
+    padding: 20px 24px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--surface);
+    font-size: 18px;
+    line-height: 1.6;
+  }
+
+  .prose :global(blockquote > p:first-child > strong:first-child) {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--brand);
+  }
+
+  .prose :global(blockquote > :last-child) {
+    margin-bottom: 0;
+  }
+</style>

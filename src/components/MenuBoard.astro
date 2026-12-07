@@ -1,0 +1,90 @@
+---
+// Posts as a café menu board: title and "Type, Date" on the left, a dotted
+// leader, and the reading time where the price would be.
+import { formatShortDate, postUrl, readingMinutes, typeLabels, type Post } from '../lib/posts';
+
+interface Props {
+  posts: Post[];
+}
+
+const { posts } = Astro.props;
+---
+
+<ul class="board">
+  {
+    posts.map((post) => (
+      <li>
+        <a class="row" href={postUrl(post)}>
+          <span class="name">
+            <span class="title">{post.data.title}</span>
+            <span class="kind">
+              {typeLabels[post.data.type]}, {formatShortDate(post.data.date)}
+              {post.data.draft && ' (draft)'}
+            </span>
+          </span>
+          <span class="leader" aria-hidden="true" />
+          <span class="time">
+            {readingMinutes(post)} min<span class="visually-hidden"> read</span>
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .board {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .row {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    padding: 18px 0;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .name {
+    min-width: 0;
+  }
+
+  .title {
+    display: block;
+    font-family: var(--font-display);
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.25;
+    text-decoration-color: var(--brand);
+    text-decoration-thickness: 2px;
+  }
+
+  .row:hover .title {
+    text-decoration-line: underline;
+  }
+
+  .kind {
+    display: block;
+    margin-top: 4px;
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  .leader {
+    flex: 1 1 40px;
+    min-width: 24px;
+    border-bottom: 2px dotted var(--rule);
+    transform: translateY(-6px);
+  }
+
+  .time {
+    flex: none;
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--brand);
+  }
+</style>

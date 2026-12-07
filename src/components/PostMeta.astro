@@ -1,0 +1,48 @@
+---
+// The type pill, series, date and reading time above a post's title.
+import { formatDate, readingMinutes, seriesUrl, type Post } from '../lib/posts';
+import { series } from '../site';
+import TypePill from './TypePill.astro';
+
+interface Props {
+  post: Post;
+  /** Link to the post's series, if it has one. */
+  showSeries?: boolean;
+}
+
+const { post, showSeries = false } = Astro.props;
+const { type, date, draft } = post.data;
+const inSeries = showSeries && post.data.series ? post.data.series : undefined;
+---
+
+<div class="meta">
+  <TypePill type={type} />
+  {draft && <span class="draft">Draft</span>}
+  {
+    inSeries && (
+      <span>
+        Part of <a href={seriesUrl(inSeries)}>{series[inSeries].title}</a>
+      </span>
+    )
+  }
+  <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
+  <span>{readingMinutes(post)} min read</span>
+</div>
+
+<style>
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  .draft {
+    padding: 3px 11px;
+    border: 1px dashed var(--muted);
+    border-radius: 999px;
+    font-weight: 700;
+  }
+</style>

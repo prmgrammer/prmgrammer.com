@@ -1,5 +1,14 @@
 ---
+import FeaturedPost from '../components/FeaturedPost.astro';
+import MenuBoard from '../components/MenuBoard.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getPosts, seriesUrl } from '../lib/posts';
+import { scripts, series, seriesIds } from '../site';
+
+const MENU_LENGTH = 5;
+
+const [latest, ...rest] = await getPosts();
+const menu = rest.slice(0, MENU_LENGTH);
 ---
 
 <BaseLayout>
@@ -8,6 +17,58 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     Field notes from Paul McIntosh. Web systems by day; Linux, games and side projects after hours.
     Posts, tutorials, devlogs and the scripts I keep reaching for.
   </p>
+
+  {
+    latest && (
+      <section class="latest" aria-labelledby="latest">
+        <h2 id="latest">Latest</h2>
+        <FeaturedPost post={latest} />
+      </section>
+    )
+  }
+
+  {
+    menu.length > 0 && (
+      <section class="menu" aria-labelledby="menu">
+        <h2 id="menu">On the menu</h2>
+        <MenuBoard posts={menu} />
+        <a class="all" href="/posts/">
+          All posts
+        </a>
+      </section>
+    )
+  }
+
+  <div class="columns">
+    <section aria-labelledby="devlogs">
+      <h2 id="devlogs">Devlogs</h2>
+      <ul class="items">
+        {
+          seriesIds.map((id) => (
+            <li>
+              <a class="item-name" href={seriesUrl(id)}>
+                {series[id].title}
+              </a>
+              <p>{series[id].summary}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+    <section aria-labelledby="scripts">
+      <h2 id="scripts">Scripts</h2>
+      <ul class="items">
+        {
+          scripts.map(({ name, summary }) => (
+            <li>
+              <span class="item-name script">{name}</span>
+              <p>{summary}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </div>
 </BaseLayout>
 
 <style>
@@ -16,5 +77,77 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     margin: 72px 0 0;
     font-size: 24px;
     line-height: 1.5;
+  }
+
+  h2 {
+    margin: 0 0 18px;
+    font-size: 34px;
+  }
+
+  .latest {
+    margin-top: 56px;
+  }
+
+  .latest h2 {
+    margin-bottom: 14px;
+    font-size: 18px;
+    font-weight: 700;
+    font-stretch: 100%;
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+
+  .menu {
+    margin-top: 72px;
+  }
+
+  .menu h2 {
+    margin-bottom: 8px;
+  }
+
+  .all {
+    display: inline-block;
+    margin-top: 16px;
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .columns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 48px 64px;
+    margin-top: 80px;
+  }
+
+  .columns section {
+    flex: 1 1 380px;
+    min-width: 0;
+  }
+
+  .items {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .item-name {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  .script {
+    font-family: var(--font-mono);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .items p {
+    margin: 4px 0 0;
+    font-size: 17px;
+    line-height: 1.55;
   }
 </style>

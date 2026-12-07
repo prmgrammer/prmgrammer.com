@@ -1,0 +1,8 @@
+---
+import ListLayout from '../../layouts/ListLayout.astro';
+import { getPosts } from '../../lib/posts';
+
+const posts = (await getPosts()).filter((post) => post.data.type === 'devlog');
+---
+
+<ListLayout title="Devlogs" posts={posts} />
