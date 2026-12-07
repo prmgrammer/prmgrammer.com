@@ -46,6 +46,27 @@ a {
   text-underline-offset: 3px;
 }
 
+/*
+ * Syntax colors for Shiki's css-variables theme (see astro.config.mjs). They
+ * point at the theme tokens, so code switches with the rest of the page.
+ */
+:root {
+  --astro-code-foreground: var(--text);
+  --astro-code-background: var(--surface);
+  --astro-code-token-keyword: var(--brand);
+  --astro-code-token-constant: var(--brand);
+  --astro-code-token-string: var(--code-string);
+  --astro-code-token-string-expression: var(--code-string);
+  --astro-code-token-comment: var(--muted);
+  --astro-code-token-function: var(--text);
+  --astro-code-token-parameter: var(--text);
+  --astro-code-token-punctuation: var(--text);
+  --astro-code-token-link: var(--brand);
+  --astro-code-token-inserted: var(--brand);
+  --astro-code-token-deleted: var(--code-string);
+  --astro-code-token-changed: var(--text);
+}
+
 code,
 kbd,
 pre,

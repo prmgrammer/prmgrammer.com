@@ -4,6 +4,43 @@
 
 <div class="prose"><slot /></div>
 
+<p class="visually-hidden" role="status" data-copy-status></p>
+
+<script>
+  // Adds a Copy button to each code block. It changes to "Copied" for a moment.
+  const status = document.querySelector<HTMLElement>('[data-copy-status]');
+
+  for (const figure of document.querySelectorAll('.prose figure.code')) {
+    const pre = figure.querySelector('pre');
+    if (!pre) continue;
+
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy';
+    button.textContent = 'Copy';
+    figure.insertBefore(button, pre);
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    button.addEventListener('click', async () => {
+      let message: string;
+      try {
+        await navigator.clipboard.writeText(pre.textContent ?? '');
+        button.textContent = 'Copied';
+        message = 'Copied to the clipboard.';
+      } catch {
+        button.textContent = 'Copy failed';
+        message = "Couldn't copy. Select the code and copy it instead.";
+      }
+      if (status) status.textContent = message;
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        button.textContent = 'Copy';
+        if (status) status.textContent = '';
+      }, 1600);
+    });
+  }
+</script>
+
 <style>
   .prose {
     font-size: 19px;
@@ -41,14 +78,63 @@
     font-size: 0.85em;
   }
 
-  .prose :global(pre) {
+  /*
+   * Code blocks: a figure with the filename on the left of a header row, the
+   * Copy button on the right, and the code below.
+   */
+  .prose :global(figure.code) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
     margin: 8px 0 32px;
-    padding: 20px 22px;
     border: 1px solid var(--rule);
     border-radius: 12px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .prose :global(figure.code figcaption) {
+    grid-column: 1;
+    padding: 8px 12px 8px 18px;
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .prose :global(.copy) {
+    grid-column: 2;
+    min-height: 44px;
+    margin: 8px;
+    padding: 0 16px;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--brand);
+    font: 700 15px var(--font-body);
+    cursor: pointer;
+  }
+
+  .prose :global(.copy:hover) {
+    border-color: var(--brand);
+  }
+
+  .prose :global(figure.code pre) {
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 20px 22px;
     overflow-x: auto;
     font-size: 15px;
     line-height: 1.65;
+  }
+
+  /* A line under the header row, when there is one. */
+  .prose :global(figure.code > * + pre) {
+    border-top: 1px solid var(--rule);
+  }
+
+  .prose :global(figure.code pre:focus-visible) {
+    outline-offset: -2px;
   }
 
   .prose :global(blockquote) {
