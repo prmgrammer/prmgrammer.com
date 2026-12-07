@@ -1,0 +1,87 @@
+---
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import Prose from '../../components/Prose.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate } from '../../lib/posts';
+import { getScripts } from '../../lib/scripts';
+import { site } from '../../site';
+
+export const getStaticPaths = (async () => {
+  const scripts = await getScripts();
+  return scripts.map((script) => ({ params: { slug: script.id }, props: { script } }));
+}) satisfies GetStaticPaths;
+
+const { script } = Astro.props;
+const { name, summary, date, draft } = script.data;
+const { Content } = await render(script);
+---
+
+<BaseLayout title={name} description={summary}>
+  <article>
+    <a class="back" href="/scripts/">All scripts</a>
+    <div class="meta">
+      {draft && <span class="draft">Draft</span>}
+      <span>Updated <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time></span>
+    </div>
+    <h1>{name}</h1>
+    <p class="lead">{summary}</p>
+    <Prose><Content /></Prose>
+    <p class="contact">
+      Questions or corrections? Email <a href={`mailto:${site.email}`}>{site.email}</a>.
+    </p>
+  </article>
+</BaseLayout>
+
+<style>
+  article {
+    max-width: var(--post-width);
+    margin: 72px auto 0;
+  }
+
+  .back {
+    display: inline-block;
+    margin-bottom: 26px;
+    font-size: 16px;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 16px;
+    font-size: 15px;
+    color: var(--muted);
+  }
+
+  .draft {
+    padding: 3px 11px;
+    border: 1px dashed var(--muted);
+    border-radius: 999px;
+    font-weight: 700;
+  }
+
+  h1 {
+    margin: 18px 0 0;
+    font-family: var(--font-mono);
+    font-size: clamp(32px, 4.4vw, 48px);
+    font-weight: 600;
+    font-stretch: 100%;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+
+  .lead {
+    margin: 24px 0 40px;
+    font-size: 23px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+
+  .contact {
+    margin: 36px 0 0;
+    font-size: 17px;
+    color: var(--muted);
+  }
+</style>

@@ -1,0 +1,39 @@
+---
+import ScriptList from '../../components/ScriptList.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getScripts } from '../../lib/scripts';
+
+const title = 'Scripts';
+const intro = 'Small scripts I keep reaching for, with the source to copy.';
+const scripts = await getScripts();
+---
+
+<BaseLayout title={title} description={intro}>
+  <section>
+    <h1>{title}</h1>
+    <p class="intro">{intro}</p>
+    {scripts.length > 0 ? <ScriptList scripts={scripts} /> : <p class="empty">Nothing here yet.</p>}
+  </section>
+</BaseLayout>
+
+<style>
+  section {
+    margin-top: 72px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: clamp(38px, 5vw, 58px);
+  }
+
+  .intro {
+    max-width: 680px;
+    margin: 16px 0 32px;
+    font-size: 21px;
+    line-height: 1.5;
+  }
+
+  .empty {
+    color: var(--muted);
+  }
+</style>

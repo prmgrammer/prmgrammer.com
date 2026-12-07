@@ -17,4 +17,17 @@ const posts = defineCollection({
   }),
 });
 
-export const collections = { posts };
+// Scripts I keep reaching for. Each page has a short write-up and the source.
+const scripts = defineCollection({
+  loader: glob({ base: './src/content/scripts', pattern: '**/*.{md,mdx}' }),
+  schema: z.object({
+    // The file name, shown as the title: sync-workspace.sh
+    name: z.string(),
+    summary: z.string(),
+    // When the script last changed.
+    date: z.coerce.date(),
+    draft: z.boolean().default(false),
+  }),
+});
+
+export const collections = { posts, scripts };

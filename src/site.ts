@@ -48,15 +48,3 @@ export const series = {
 
 export type SeriesId = keyof typeof series;
 export const seriesIds = Object.keys(series) as [SeriesId, ...SeriesId[]];
-
-/** The scripts listed on the home page. */
-export const scripts = [
-  {
-    name: 'exclude.sh',
-    summary: 'Keep private files out of public submodules without touching their .gitignore.',
-  },
-  {
-    name: 'sync-workspace.sh',
-    summary: 'Pull a workspace and put every submodule back on main, ready to work.',
-  },
-];
