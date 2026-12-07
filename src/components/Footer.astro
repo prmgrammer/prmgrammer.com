@@ -1,0 +1,45 @@
+---
+import { site } from '../site';
+---
+
+<footer class="wrap">
+  <div class="inner">
+    <p>Written by {site.author} in Kitchener, Ontario.</p>
+    <ul>
+      <li><a href={site.links.portfolio}>pmcintosh.com</a></li>
+      <li><a href={site.links.github}>GitHub</a></li>
+      <li><a href={site.links.rss}>RSS</a></li>
+    </ul>
+  </div>
+</footer>
+
+<style>
+  footer {
+    margin-top: 96px;
+    padding-bottom: 72px;
+  }
+
+  .inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 24px;
+    border-top: 1px solid var(--rule);
+    font-size: 16px;
+    color: var(--muted);
+  }
+
+  p {
+    margin: 0;
+    color: inherit;
+  }
+
+  ul {
+    display: flex;
+    gap: 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+</style>

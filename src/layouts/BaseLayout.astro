@@ -1,0 +1,46 @@
+---
+import atkinson from '@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2?url';
+import bricolage from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wdth-normal.woff2?url';
+import { headScript } from 'torreo/head';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { site } from '../site';
+import '../styles/global.css';
+
+interface Props {
+  /** Page title. The site name is added after it; leave it out on the home page. */
+  title?: string;
+  description?: string;
+}
+
+const { title, description = site.description } = Astro.props;
+const fullTitle = title ? `${title} · ${site.title}` : site.title;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+---
+
+<!doctype html>
+<html lang="en" data-brand={site.brand}>
+  <head>
+    <meta charset="utf-8" />
+    <!-- Sets the theme before the first paint. Keep it before the stylesheets. -->
+    <script is:inline set:html={headScript} />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="preload" href={bricolage} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={atkinson} as="font" type="font/woff2" crossorigin />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={site.title} href={site.links.rss} />
+    <meta name="theme-color" content="#f7f2ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1c140f" media="(prefers-color-scheme: dark)" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header />
+    <main id="main" class="wrap">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

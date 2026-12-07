@@ -1,13 +1,20 @@
 ---
+import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>prmgrammer</title>
-  </head>
-  <body>
-    <h1>prmgrammer</h1>
-  </body>
-</html>
+<BaseLayout>
+  <h1 class="visually-hidden">prmgrammer</h1>
+  <p class="intro">
+    Field notes from Paul McIntosh. Web systems by day; Linux, games and side projects after hours.
+    Posts, tutorials, devlogs and the scripts I keep reaching for.
+  </p>
+</BaseLayout>
+
+<style>
+  .intro {
+    max-width: 680px;
+    margin: 72px 0 0;
+    font-size: 24px;
+    line-height: 1.5;
+  }
+</style>

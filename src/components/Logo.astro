@@ -1,0 +1,63 @@
+---
+// The line-drawn cup with three steam lines. The steam rises twice on load.
+---
+
+<svg
+  class="logo"
+  width="34"
+  height="40"
+  viewBox="0 0 34 40"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2.4"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+>
+  <path class="steam" d="M11 9c-2-2 2-4 0-7"></path>
+  <path class="steam" d="M17 9c-2-2 2-4 0-7"></path>
+  <path class="steam" d="M23 9c-2-2 2-4 0-7"></path>
+  <path d="M4 15h22v12a8 8 0 0 1-8 8h-6a8 8 0 0 1-8-8V15z"></path>
+  <path d="M26 18h2.5a3.5 3.5 0 0 1 0 7H26"></path>
+</svg>
+
+<style>
+  .logo {
+    flex: none;
+    color: var(--brand);
+  }
+
+  .steam {
+    opacity: 0;
+    animation: steam 2.4s ease-in-out 2;
+  }
+
+  .steam:nth-child(2) {
+    animation-delay: 0.4s;
+  }
+
+  .steam:nth-child(3) {
+    animation-delay: 0.8s;
+  }
+
+  @keyframes steam {
+    0% {
+      opacity: 0;
+      transform: translateY(3px);
+    }
+    50% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-5px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .steam {
+      animation: none;
+      opacity: 0.8;
+    }
+  }
+</style>

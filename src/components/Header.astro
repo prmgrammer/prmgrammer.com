@@ -1,0 +1,77 @@
+---
+import { site } from '../site';
+import Logo from './Logo.astro';
+import ThemeToggle from './ThemeToggle.astro';
+
+const path = Astro.url.pathname;
+---
+
+<header class="wrap">
+  <a class="home" href="/" aria-label={`${site.title}, home`}>
+    <Logo />
+    <span class="wordmark">{site.title}</span>
+  </a>
+  <div class="tools">
+    <nav aria-label="Main">
+      {
+        site.nav.map(({ label, href }) => (
+          <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>
+            {label}
+          </a>
+        ))
+      }
+    </nav>
+    <ThemeToggle />
+  </div>
+</header>
+
+<style>
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px 32px;
+    padding-top: 32px;
+  }
+
+  .home {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    color: var(--text);
+    text-decoration: none;
+  }
+
+  .wordmark {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 800;
+    font-stretch: 80%;
+    letter-spacing: -0.01em;
+    line-height: 1;
+  }
+
+  .tools {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 28px;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 22px;
+    font-size: 17px;
+  }
+
+  nav a {
+    color: var(--text);
+  }
+
+  nav a[aria-current='page'] {
+    color: var(--brand);
+    font-weight: 700;
+  }
+</style>

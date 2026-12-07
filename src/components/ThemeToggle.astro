@@ -1,0 +1,40 @@
+---
+// Torreo's three-way toggle. The pour starts from the button you press.
+---
+
+<torreo-toggle label="Color theme"></torreo-toggle>
+
+<script>
+  import { defineToggle } from 'torreo/toggle';
+
+  defineToggle();
+</script>
+
+<style>
+  torreo-toggle {
+    font-size: 15px;
+    --torreo-toggle-background: var(--surface);
+    --torreo-toggle-border-color: var(--rule);
+    --torreo-toggle-color: var(--text);
+    --torreo-toggle-font-weight: 700;
+    --torreo-toggle-selected-background: var(--brand);
+    --torreo-toggle-selected-color: var(--bg);
+    --torreo-toggle-focus-color: var(--brand);
+    --torreo-toggle-button-padding: 0 14px;
+  }
+
+  /* Hold its space until it upgrades, so the header doesn't shift. */
+  torreo-toggle:not(:defined) {
+    display: inline-block;
+    width: 200px;
+    height: 52px;
+  }
+
+  /*
+   * The head snippet only sets data-theme when JavaScript runs. Without it the
+   * toggle can't work, so hide it; the page follows the system theme.
+   */
+  :global(:root:not([data-theme])) torreo-toggle {
+    display: none;
+  }
+</style>

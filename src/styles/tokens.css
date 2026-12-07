@@ -1,0 +1,66 @@
+/*
+ * Design tokens from design/coffee-spec.md: light roast and dark roast.
+ *
+ * Without JavaScript the page follows prefers-color-scheme. With JavaScript,
+ * Torreo's head snippet sets data-theme on <html> before the first paint, and
+ * that takes over.
+ */
+
+:root {
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-body: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace;
+
+  --max-width: 1120px;
+  --post-width: 720px;
+  --gutter: clamp(20px, 5vw, 40px);
+
+  /* Brand colors. site.ts picks one through data-brand on <html>. */
+  --brand-light: #2e6b4f;
+  --brand-dark: #86c7a4;
+
+  color-scheme: light dark;
+}
+
+:root[data-brand='blue'] {
+  --brand-light: #2f5d8a;
+  --brand-dark: #95bfe8;
+}
+
+/* Light roast. */
+:root {
+  --bg: #f7f2ec;
+  --surface: #efe5d8;
+  --text: #2b1d14;
+  --body: #3d2c21;
+  --muted: #6b5446;
+  --rule: #d6c6b4;
+  --code-string: #8a4b1f;
+  --brand: var(--brand-light);
+}
+
+/* Dark roast, from the system setting when there's no data-theme (no JavaScript)... */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #1c140f;
+    --surface: #2a1f18;
+    --text: #f2e8dc;
+    --body: #e3d6c7;
+    --muted: #c4b2a0;
+    --rule: #4a3a2e;
+    --code-string: #e8b98a;
+    --brand: var(--brand-dark);
+  }
+}
+
+/* ...or from Torreo. */
+:root[data-theme='dark'] {
+  --bg: #1c140f;
+  --surface: #2a1f18;
+  --text: #f2e8dc;
+  --body: #e3d6c7;
+  --muted: #c4b2a0;
+  --rule: #4a3a2e;
+  --code-string: #e8b98a;
+  --brand: var(--brand-dark);
+}
