@@ -18,7 +18,7 @@ const { title, summary, type, date, draft } = post.data;
     <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>
     <span>{readingMinutes(post)} min read</span>
   </span>
-  <span class="title">{title}</span>
+  <span class="title" data-neon>{title}</span>
   <span class="summary">{summary}</span>
   <span class="more">Read the post</span>
 </a>

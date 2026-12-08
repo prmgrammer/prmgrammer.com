@@ -83,6 +83,14 @@
   --brand: #08702a;
 
   /*
+   * Nitor's neon tubes (src/scripts/neon.ts): the glow, and a letter lit and
+   * unlit. Lit letters meet AA like the rest; unlit is only seen mid-flicker.
+   */
+  --neon-glow: color-mix(in srgb, #1fd65f 55%, transparent);
+  --neon-lit: var(--brand);
+  --neon-off: var(--rule);
+
+  /*
    * JetBrains Mono is 0.6em a character against Atkinson's 0.43em average, so at
    * the site's sizes it runs about 40% wider and the layout wraps. This scales
    * it to about 82% (an x-height of 0.45em against Atkinson's 0.5em), which
@@ -106,4 +114,8 @@
   --rule: #1f4029;
   --code-string: #d4ff6a;
   --brand: #00e83d;
+
+  --neon-glow: #00e83d;
+  --neon-lit: #d2ffdd;
+  --neon-off: #1f4029;
 }

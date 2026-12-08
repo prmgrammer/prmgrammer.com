@@ -25,24 +25,13 @@ export const site = {
 /**
  * Projects with their own series of posts. A post joins one through `series` in
  * its frontmatter, using the key here. Each gets a page at /series/<key>/, and
- * the home page lists them under Devlogs.
+ * the home page lists them under Devlogs. Add a series here before syncing its
+ * first post: the sync's build rejects a `series` that isn't listed.
  */
 export const series = {
-  nitor: {
-    title: 'Nitor',
-    summary: 'Neon text and frame effects that stay under the flash limit.',
-  },
   torreo: {
     title: 'Torreo',
     summary: 'Light and dark themes with no flash on load, and a pour-in switch between them.',
-  },
-  'pmcintosh-com': {
-    title: 'pmcintosh.com',
-    summary: 'Rebuilding my portfolio after seven years.',
-  },
-  gyroll: {
-    title: 'Gyroll',
-    summary: 'A Godot game on its way to Steam under Procompile.',
   },
 } satisfies Record<string, { title: string; summary: string }>;
 

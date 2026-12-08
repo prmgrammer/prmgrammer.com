@@ -10,7 +10,7 @@ const path = Astro.url.pathname;
 <header class="wrap">
   <a class="home" href="/" aria-label={`${site.title}, home`}>
     <Logo />
-    <span class="wordmark">{site.title}</span>
+    <span class="wordmark" data-neon>{site.title}</span>
   </a>
   <div class="tools">
     <nav aria-label="Main">
@@ -27,6 +27,11 @@ const path = Astro.url.pathname;
   </div>
 </header>
 
+<script>
+  // Lights every data-neon element on the page in the matrix palette.
+  import '../scripts/neon';
+</script>
+
 <style>
   header {
     display: flex;
@@ -34,12 +39,12 @@ const path = Astro.url.pathname;
     justify-content: space-between;
     align-items: center;
     gap: 16px 32px;
-    padding-top: 32px;
+    padding-top: 16px;
   }
 
   .home {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     gap: 12px;
     color: var(--text);
     text-decoration: none;
