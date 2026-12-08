@@ -2,6 +2,7 @@
 import atkinson from '@fontsource/atkinson-hyperlegible/files/atkinson-hyperlegible-latin-400-normal.woff2?url';
 import bricolage from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wdth-normal.woff2?url';
 import { headScript } from 'torreo/head';
+import { paletteHeadScript } from '../scripts/palette';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { site } from '../site';
@@ -24,8 +25,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 <html lang="en" data-brand={site.brand}>
   <head>
     <meta charset="utf-8" />
-    <!-- Sets the theme before the first paint. Keep it before the stylesheets. -->
+    <!-- Set the theme and palette before the first paint. Keep them before the stylesheets. -->
     <script is:inline set:html={headScript} />
+    <script is:inline set:html={paletteHeadScript} />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="preload" href={bricolage} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={atkinson} as="font" type="font/woff2" crossorigin />

@@ -64,3 +64,46 @@
   --code-string: #e8b98a;
   --brand: var(--brand-dark);
 }
+
+/*
+ * Matrix: the secret palette from the first Torreo post. Only a script sets
+ * data-palette, so data-theme is always there too. Every text color here meets
+ * WCAG AA on both --bg and --surface.
+ */
+:root[data-palette='matrix'] {
+  --font-display: var(--font-mono);
+  --font-body: var(--font-mono);
+  --bg: #eef7f0;
+  --surface: #dcefe1;
+  --text: #04290f;
+  --body: #0e3a1b;
+  --muted: #2e6440;
+  --rule: #b3d6bc;
+  --code-string: #6a5200;
+  --brand: #08702a;
+
+  /*
+   * JetBrains Mono is 0.6em a character against Atkinson's 0.43em average, so at
+   * the site's sizes it runs about 40% wider and the layout wraps. This scales
+   * it to about 82% (an x-height of 0.45em against Atkinson's 0.5em), which
+   * brings the width within about 13%. It's inherited, so it reaches every
+   * size on the site, the toggle's shadow DOM included.
+   */
+  font-size-adjust: 0.45;
+}
+
+/* Code blocks were already mono; keep them at their usual size. */
+:root[data-palette='matrix'] pre {
+  font-size-adjust: none;
+}
+
+:root[data-palette='matrix'][data-theme='dark'] {
+  --bg: #030805;
+  --surface: #0b1a10;
+  --text: #5cff8a;
+  --body: #b4f5c4;
+  --muted: #6fbf85;
+  --rule: #1f4029;
+  --code-string: #d4ff6a;
+  --brand: #00e83d;
+}

@@ -1,0 +1,128 @@
+---
+title: "Introducing Torreo"
+date: 2026-12-07
+type: post
+series: torreo
+summary: "See how Torreo gives this site four looks, animates colors and type together, and restores your theme and palette before the first paint."
+tags: [torreo, css, accessibility, animation]
+draft: true
+---
+
+import SecretRain from "../../components/demos/SecretRain.astro";
+
+Set the header toggle to Light, then press Dark. On the Coffee palette, a stream falls from the button you pressed and dark colors rise from the bottom of the page. Switch back to Light and those colors drain away. The switch is instant if you prefer reduced motion or your browser lacks View Transitions.
+
+I built Torreo to power that switch. Press the `brew --green` button below to switch to Matrix.
+
+<SecretRain />
+
+## Four looks, two settings
+
+The palette switch stays in the header on every page. Coffee and Matrix each have a light and a dark version. Picking a palette keeps your current mode.
+
+Torreo handles Light, Dark, and Auto. Light and Dark save your choice in local storage. Auto clears it and follows your system as it changes. The site saves the palette separately, and both settings follow changes from another tab without animating.
+
+The header uses Torreo's built-in toggle with the site's shared controller. The three buttons have pressed states for screen readers and a visible keyboard focus ring.
+
+```astro title="ThemeToggle.astro"
+<torreo-toggle label="Color theme"></torreo-toggle>
+
+<script>
+  import { defineToggle } from 'torreo/toggle';
+  import { theme } from '../scripts/theme';
+
+  defineToggle({ theme });
+</script>
+```
+
+## The destination picks the transition
+
+The [View Transition API](https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API/Using) gives Torreo a static view of the old page and a live view of the new one. Matrix uses a custom transition that clips the page into columns and draws glyphs along their edges. Each reveal brings in the new background, text colors, and type together.
+
+For a theme change, the current palette picks the effect and the new theme sets its direction.
+
+When you switch palettes, the destination picks the effect. The site calls Torreo's `animate()` method and sets `darker` itself to control the direction. Going into Matrix sets it to `true`, so the columns fall for 1.4 seconds even in Light mode. Going back to Coffee sets it to `false`, so Matrix drains away in 950 milliseconds.
+
+```ts title="theme.ts"
+if (!animate || from === (next ?? 'coffee')) apply();
+else if (next === 'matrix') theme.animate(apply, { trigger, transition: rain, darker: true });
+else theme.animate(apply, { trigger, transition: pour, darker: false });
+```
+
+The callback sets `data-palette` on the root element inside the view transition. If another tab clears the saved palette, the callback removes the attribute and the page falls back to Coffee.
+
+It reads the latest palette when it runs, since a skipped transition can still run its update callback. Torreo keeps one transition running at a time, so a palette switch can skip a running light or dark animation and vice versa.
+
+The rain waits for `ready` before animating the page. It uses the clicked control's position to stagger the columns and starts in the center if there's no trigger. The abort signal tells it when to cancel the animation and remove its canvas.
+
+## Pick the look before the first paint
+
+If the page paints before the script reads your saved theme, you'll see the default colors flash before your theme takes over.
+
+Run the check inline in the head, before the stylesheets. Here's Torreo's default snippet expanded so you can see what it does.
+
+```html title="head.html"
+<script>
+  (function () {
+    const root = document.documentElement;
+    let theme;
+    try {
+      theme = localStorage.getItem('theme');
+    } catch {}
+    if (theme !== 'light' && theme !== 'dark') {
+      theme = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches
+        ? 'dark'
+        : 'light';
+    }
+    root.setAttribute('data-theme', theme);
+    root.style.colorScheme = theme;
+  })();
+</script>
+```
+
+If storage is blocked or the saved value isn't `'light'` or `'dark'`, the snippet checks the system setting. The `data-theme` attribute picks the light or dark version. The `color-scheme` property makes scrollbars and form controls match.
+
+The site runs a second inline script to restore Coffee or Matrix from local storage. Check the generated HTML from your Astro build for this order in the head. Both inline scripts should come before the stylesheets so the saved look is set before the first paint.
+
+```astro title="BaseLayout.astro"
+---
+import { headScript } from 'torreo/head';
+import { paletteHeadScript } from '../scripts/palette';
+import '../styles/global.css';
+---
+
+<head>
+  <meta charset="utf-8" />
+  <!-- Set the theme and palette before the first paint. Keep them before the stylesheets. -->
+  <script is:inline set:html={headScript} />
+  <script is:inline set:html={paletteHeadScript} />
+</head>
+```
+
+The global stylesheet imports `tokens.css`. Its Coffee tokens supply the default colors and fonts. The Matrix selector swaps in monospace for the body and headings along with the green colors. A selector that matches both Matrix and Dark overrides those colors for the dark version. With JavaScript off, the page stays in Coffee and CSS follows the system's light or dark setting.
+
+> **Note:** If you change the `storageKey` or `attribute`, pass the same values to the head snippet and the controller. Update your CSS selectors if you change the attribute. If your Content Security Policy uses a nonce, `headTag({ nonce })` can put it on the script tag.
+
+## Use Torreo on your site
+
+Install [Torreo](https://github.com/prmgrammer/torreo) in your Astro project.
+
+```sh title="Terminal"
+npm install torreo
+```
+
+Put `headScript` in your layout's head and use `data-theme` to pick your light and dark tokens. The dark system fallback applies only when the root has no `data-theme` attribute. That way, Light still uses the default tokens on a system set to Dark.
+
+```css title="site.css"
+:root { --bg: #f7f2ec; --text: #2b1d14; }
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) { --bg: #1c140f; --text: #f2e8dc; }
+}
+
+:root[data-theme='dark'] { --bg: #1c140f; --text: #f2e8dc; }
+```
+
+Render the built-in toggle and call `defineToggle()` to give it a controller, or pass your own controller as `theme` as the site does above.
+
+If you build your own controls, use `set()` for theme changes and `animate()` for other visual updates, like an accent color.

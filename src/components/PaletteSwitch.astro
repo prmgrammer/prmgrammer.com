@@ -1,0 +1,113 @@
+---
+// Coffee or matrix. Hidden until the reader finds the secret in the first Torreo
+// post; after that it stays, on every page. Styled to match the theme toggle.
+// Right after the unlock it pulses, on every page, until it's hovered or focused.
+import { PALETTES } from '../scripts/palette';
+
+const labels = { coffee: 'Coffee', matrix: 'Matrix' };
+---
+
+<div class="palette-switch" role="group" aria-label="Palette" data-palette-switch>
+  {
+    PALETTES.map((palette) => (
+      <button type="button" data-palette-value={palette} aria-pressed="false">
+        {labels[palette]}
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  import { isPalette } from '../scripts/palette';
+  import { getPalette, isHinting, setPalette, stopHint, subscribePalette } from '../scripts/theme';
+
+  for (const group of document.querySelectorAll<HTMLElement>('[data-palette-switch]')) {
+    const buttons = [...group.querySelectorAll<HTMLButtonElement>('button')];
+    const render = () => {
+      const current = getPalette() ?? 'coffee';
+      for (const button of buttons) {
+        button.setAttribute('aria-pressed', String(button.dataset.paletteValue === current));
+      }
+      group.toggleAttribute('data-hint', isHinting());
+    };
+    render();
+    subscribePalette(render);
+    // Hover for a mouse; focus for a keyboard; a tap fires pointerenter too.
+    group.addEventListener('pointerenter', stopHint);
+    group.addEventListener('focusin', stopHint);
+    group.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest('button');
+      const value = button?.dataset.paletteValue;
+      if (button && isPalette(value)) setPalette(value, button);
+    });
+  }
+</script>
+
+<style>
+  .palette-switch {
+    display: flex;
+    padding: 3px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: var(--surface);
+    font-size: 15px;
+  }
+
+  /* A slow ring, well under one pulse a second. A still ring with reduced motion. */
+  .palette-switch[data-hint] {
+    animation: palette-hint 1.8s ease-in-out infinite;
+  }
+
+  @keyframes palette-hint {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 70%, transparent);
+    }
+    60% {
+      box-shadow: 0 0 0 9px color-mix(in srgb, var(--brand) 0%, transparent);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .palette-switch[data-hint] {
+      animation: none;
+      box-shadow: 0 0 0 3px var(--brand);
+    }
+  }
+
+  /* No data-palette: the secret hasn't been found (or JavaScript is off). */
+  :global(:root:not([data-palette])) .palette-switch {
+    display: none;
+  }
+
+  button {
+    min-width: 44px;
+    min-height: 44px;
+    margin: 0;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  button[aria-pressed='true'] {
+    background: var(--brand);
+    color: var(--bg);
+  }
+
+  button:focus-visible {
+    outline: 2px solid var(--brand);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    button[aria-pressed='true'] {
+      background: SelectedItem;
+      color: SelectedItemText;
+    }
+  }
+</style>

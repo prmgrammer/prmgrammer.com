@@ -1,6 +1,7 @@
 ---
 import { site } from '../site';
 import Logo from './Logo.astro';
+import PaletteSwitch from './PaletteSwitch.astro';
 import ThemeToggle from './ThemeToggle.astro';
 
 const path = Astro.url.pathname;
@@ -21,6 +22,7 @@ const path = Astro.url.pathname;
         ))
       }
     </nav>
+    <PaletteSwitch />
     <ThemeToggle />
   </div>
 </header>
