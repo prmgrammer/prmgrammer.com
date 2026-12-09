@@ -17,7 +17,7 @@
     "@fontsource-variable/jetbrains-mono": "^5.3.1",
     "@fontsource/atkinson-hyperlegible": "^5.3.1",
     "astro": "^7.4.14",
-    "glyph-nitor": "^0.1.0",
-    "torreo": "^0.2.1"
+    "glyph-nitor": "^0.2.0",
+    "torreo": "^0.3.0"
   }
 }
