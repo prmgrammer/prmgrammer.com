@@ -1,4 +1,8 @@
 ---
+// The logo and wordmark, then the menu: Aditus draws the links as pills while
+// they fit on the wordmark's row, as a compact bar (with Torreo's toggle as
+// icons) when they don't, and behind a menu button when that doesn't fit either.
+import 'aditus/aditus.css';
 import { site } from '../site';
 import Logo from './Logo.astro';
 import PaletteSwitch from './PaletteSwitch.astro';
@@ -12,20 +16,38 @@ const path = Astro.url.pathname;
     <Logo />
     <span class="wordmark" data-neon>{site.title}</span>
   </a>
-  <div class="tools">
+  <aditus-nav>
     <nav aria-label="Main">
-      {
-        site.nav.map(({ label, href }) => (
-          <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>
-            {label}
-          </a>
-        ))
-      }
+      <ul>
+        {
+          site.nav.map(({ label, href }) => (
+            <li>
+              <a href={href} aria-current={path.startsWith(href) ? 'page' : undefined}>
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </nav>
     <PaletteSwitch />
     <ThemeToggle />
-  </div>
+    <PaletteSwitch variant="cap" />
+  </aditus-nav>
 </header>
+
+<script>
+  // The toggle and palette switch are set up here rather than in their own
+  // components, whose scripts Astro would place just before <aditus-nav>.
+  // The toggle is defined first, so Aditus finds its compact property.
+  import { defineNav } from 'aditus/element';
+  import { defineToggle } from 'torreo/toggle';
+  import { theme } from '../scripts/theme';
+  import '../scripts/palette-switch';
+
+  defineToggle({ theme });
+  defineNav();
+</script>
 
 <script>
   // Lights every data-neon element on the page in the matrix palette.
@@ -40,9 +62,33 @@ const path = Astro.url.pathname;
     align-items: center;
     gap: 16px 32px;
     padding-top: 16px;
+
+    /* Aditus, on the header so they reach its menu button too. */
+    --aditus-height: 44px;
+    --aditus-color: var(--text);
+    --aditus-font-weight: 700;
+    --aditus-hover-border-color: var(--rule);
+    --aditus-hover-background: var(--surface);
+    --aditus-current-background: var(--brand);
+    --aditus-current-color: var(--bg);
+    --aditus-focus-color: var(--brand);
+    /* Their column gaps are undone by the palette cap's margin, below. */
+    --aditus-extras-gap: 12px 20px;
+    --aditus-compact-extras-gap: 8px 12px;
+    --aditus-compact-height: 44px;
+    --aditus-compact-border-color: var(--rule);
+    --aditus-compact-background: var(--surface);
+    --aditus-button-border-color: var(--rule);
+    --aditus-button-background: var(--surface);
+    --aditus-shade-background: var(--bg);
+    /* The header's top padding, a 52px row and a gap. */
+    --aditus-shade-padding: 92px var(--gutter) 32px;
   }
 
+  /* Above the shade, like the menu button, so the wordmark stays in view. */
   .home {
+    position: relative;
+    z-index: calc(var(--aditus-shade-z, 100) + 1);
     display: flex;
     align-items: center;
     gap: 12px;
@@ -59,26 +105,42 @@ const path = Astro.url.pathname;
     line-height: 1;
   }
 
-  .tools {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 12px 28px;
-  }
-
-  nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 22px;
+  aditus-nav {
     font-size: 17px;
   }
 
-  nav a {
-    color: var(--text);
+  /*
+   * The palette: a cap on the end of the toggle's pill in the header, and
+   * Coffee and Matrix buttons in the mobile menu. The cap comes straight after
+   * <torreo-toggle> rather than in a wrapper with it, so Aditus still finds the
+   * toggle to make compact.
+   */
+  aditus-nav:not([data-aditus-collapsed]) :global(.palette-switch),
+  aditus-nav[data-aditus-collapsed] :global(.palette-cap) {
+    display: none;
   }
 
-  nav a[aria-current='page'] {
-    color: var(--brand);
-    font-weight: 700;
+  aditus-nav :global(.palette-cap) {
+    margin-inline-start: -20px;
+  }
+
+  aditus-nav[data-aditus-compact] :global(.palette-cap) {
+    margin-inline-start: -12px;
+  }
+
+  /* While the cap shows, the toggle's pill gives up its right edge to it. */
+  :global(:root[data-palette]) aditus-nav:not([data-aditus-collapsed]) :global(torreo-toggle::part(group)) {
+    border-inline-end-width: 0;
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+
+  /*
+   * In the shade the switches already span the width; share it out among
+   * their buttons, so each is a wide, easy target.
+   */
+  aditus-nav[data-aditus-collapsed] :global(.palette-switch button),
+  aditus-nav[data-aditus-collapsed] :global(torreo-toggle::part(button)) {
+    flex: 1;
   }
 </style>

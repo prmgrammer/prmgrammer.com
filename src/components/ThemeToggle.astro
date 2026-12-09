@@ -1,15 +1,10 @@
 ---
-// Torreo's three-way toggle. The pour starts from the button you press.
+// Torreo's three-way toggle. The pour starts from the button you press. In the
+// header, Aditus switches it to icons while the menu is compact. Header.astro
+// defines it, for the reason given in PaletteSwitch.astro.
 ---
 
 <torreo-toggle label="Color theme"></torreo-toggle>
-
-<script>
-  import { defineToggle } from 'torreo/toggle';
-  import { theme } from '../scripts/theme';
-
-  defineToggle({ theme });
-</script>
 
 <style>
   torreo-toggle {
@@ -22,6 +17,8 @@
     --torreo-toggle-selected-color: var(--bg);
     --torreo-toggle-focus-color: var(--brand);
     --torreo-toggle-button-padding: 0 14px;
+    /* Aditus sets compact when the header runs out of room: icons, still 44px. */
+    --torreo-toggle-compact-height: 44px;
   }
 
   /* Hold its space until it upgrades, so the header doesn't shift. */

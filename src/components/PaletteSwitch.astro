@@ -1,47 +1,63 @@
 ---
 // Coffee or matrix. Hidden until the reader finds the secret in the first Torreo
-// post; after that it stays, on every page. Styled to match the theme toggle.
-// Right after the unlock it pulses, on every page, until it's hovered or focused.
+// post; after that it stays, on every page. Right after the unlock it pulses, on
+// every page, until it's hovered or focused.
+//
+// Two variants, both styled to match the theme toggle:
+// - 'group': Coffee and Matrix buttons side by side (the header's mobile menu).
+// - 'cap': one toggle button, Matrix on or off, that the header joins to the
+//   end of the theme toggle's pill.
+//
+// Its script is src/scripts/palette-switch.ts, loaded by Header.astro: a <script>
+// here would land between the wordmark and <aditus-nav>, and Aditus measures
+// the menu against the element just before it.
 import { PALETTES } from '../scripts/palette';
 
+interface Props {
+  variant?: 'group' | 'cap';
+}
+
+const { variant = 'group' } = Astro.props;
 const labels = { coffee: 'Coffee', matrix: 'Matrix' };
 ---
 
-<div class="palette-switch" role="group" aria-label="Palette" data-palette-switch>
-  {
-    PALETTES.map((palette) => (
-      <button type="button" data-palette-value={palette} aria-pressed="false">
-        {labels[palette]}
-      </button>
-    ))
-  }
-</div>
-
-<script>
-  import { isPalette } from '../scripts/palette';
-  import { getPalette, isHinting, setPalette, stopHint, subscribePalette } from '../scripts/theme';
-
-  for (const group of document.querySelectorAll<HTMLElement>('[data-palette-switch]')) {
-    const buttons = [...group.querySelectorAll<HTMLButtonElement>('button')];
-    const render = () => {
-      const current = getPalette() ?? 'coffee';
-      for (const button of buttons) {
-        button.setAttribute('aria-pressed', String(button.dataset.paletteValue === current));
-      }
-      group.toggleAttribute('data-hint', isHinting());
-    };
-    render();
-    subscribePalette(render);
-    // Hover for a mouse; focus for a keyboard; a tap fires pointerenter too.
-    group.addEventListener('pointerenter', stopHint);
-    group.addEventListener('focusin', stopHint);
-    group.addEventListener('click', (event) => {
-      const button = (event.target as Element).closest('button');
-      const value = button?.dataset.paletteValue;
-      if (button && isPalette(value)) setPalette(value, button);
-    });
-  }
-</script>
+{
+  variant === 'cap' ? (
+    <button
+      type="button"
+      class="palette-cap"
+      aria-pressed="false"
+      title="Matrix palette"
+      data-palette-cap
+    >
+      <span class="face">
+        <svg
+          viewBox="0 0 24 24"
+          width="20"
+          height="20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <polyline points="5 7 10 12 5 17" />
+          <line x1="13" y1="17" x2="19" y2="17" />
+        </svg>
+        <span class="visually-hidden">Matrix palette</span>
+      </span>
+    </button>
+  ) : (
+    <div class="palette-switch" role="group" aria-label="Palette" data-palette-switch>
+      {PALETTES.map((palette) => (
+        <button type="button" data-palette-value={palette} aria-pressed="false">
+          {labels[palette]}
+        </button>
+      ))}
+    </div>
+  )
+}
 
 <style>
   .palette-switch {
@@ -54,7 +70,8 @@ const labels = { coffee: 'Coffee', matrix: 'Matrix' };
   }
 
   /* A slow ring, well under one pulse a second. A still ring with reduced motion. */
-  .palette-switch[data-hint] {
+  .palette-switch[data-hint],
+  .palette-cap[data-hint] {
     animation: palette-hint 1.8s ease-in-out infinite;
   }
 
@@ -69,18 +86,19 @@ const labels = { coffee: 'Coffee', matrix: 'Matrix' };
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .palette-switch[data-hint] {
+    .palette-switch[data-hint],
+    .palette-cap[data-hint] {
       animation: none;
       box-shadow: 0 0 0 3px var(--brand);
     }
   }
 
   /* No data-palette: the secret hasn't been found (or JavaScript is off). */
-  :global(:root:not([data-palette])) .palette-switch {
+  :global(:root:not([data-palette])) :is(.palette-switch, .palette-cap) {
     display: none;
   }
 
-  button {
+  .palette-switch button {
     min-width: 44px;
     min-height: 44px;
     margin: 0;
@@ -94,18 +112,56 @@ const labels = { coffee: 'Coffee', matrix: 'Matrix' };
     cursor: pointer;
   }
 
-  button[aria-pressed='true'] {
+  .palette-switch button[aria-pressed='true'] {
     background: var(--brand);
     color: var(--bg);
   }
 
-  button:focus-visible {
+  /*
+   * The cap: the toggle's border and surface, with the left edge as a divider
+   * and the right edge rounded, so it reads as the pill's last segment. The
+   * face inside is a 44px circle that fills like the toggle's selected button.
+   */
+  .palette-cap {
+    flex: none;
+    display: inline-flex;
+    margin: 0;
+    padding: 3px;
+    border: 1px solid var(--rule);
+    border-radius: 0 999px 999px 0;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .face {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+  }
+
+  .palette-cap[aria-pressed='true'] .face {
+    background: var(--brand);
+    color: var(--bg);
+  }
+
+  .palette-switch button:focus-visible,
+  .palette-cap:focus-visible {
     outline: 2px solid var(--brand);
     outline-offset: 2px;
   }
 
+  .palette-cap:focus-visible {
+    border-radius: 0 999px 999px 0;
+  }
+
   @media (forced-colors: active) {
-    button[aria-pressed='true'] {
+    .palette-switch button[aria-pressed='true'],
+    .palette-cap[aria-pressed='true'] .face {
       background: SelectedItem;
       color: SelectedItemText;
     }
